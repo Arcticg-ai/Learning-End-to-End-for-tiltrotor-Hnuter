@@ -1,4 +1,5 @@
 #include "tracker.hpp"
+#include "pwm_servo_response.hpp"
 #ifdef HNUTER_ONLINE_TRAJECTORY
 #include "online_trajectory.hpp"
 #endif
@@ -38,6 +39,7 @@
 #include <fstream>
 #include <iomanip>
 #include <memory>
+#include <optional>
 
 namespace retarget {
 using namespace gz;
@@ -70,6 +72,9 @@ class GazeboTracker final: public System, public ISystemConfigure, public ISyste
   std::vector<ValidationPulse> pulses;
   V3 centerOfMass;
   V4 kp,kd,kdOverKp,effortMax,held;
+  std::optional<PwmServoResponse> pwmResponse;
+  Json::Value pwmProfile;
+  V4 lastServoEffort=V4::Zero();
   V5 motorCoefficient,slowdown,direction;
   V9 minCmd,maxCmd,previous,raw;
   std::ofstream samples,actuators,pulseTrace;
@@ -108,6 +113,7 @@ class GazeboTracker final: public System, public ISystemConfigure, public ISyste
   bool directFollowReference{};
   bool feedforwardOnly{};
   bool referenceTrackingActor{},recordReference{};
+  bool usePwmTarget{};
   bool precisionRj1LatchAverage{},haveRj1RawLatch{};
   bool precisionStudentGate{},precisionStudentTightGate{};
   bool precisionRecoveryCollection{};
@@ -222,6 +228,8 @@ class GazeboTracker final: public System, public ISystemConfigure, public ISyste
     }
     previous << initialCommand,initialThrust;
     raw=previous; held=initialCommand;
+    lastServoEffort.setZero();
+    if (pwmResponse) pwmResponse->reset(held);
 #ifdef HNUTER_TOTAL_WRENCH
     if (totalAllocator) totalAllocator->reset(previous);
 #endif
@@ -337,6 +345,7 @@ class GazeboTracker final: public System, public ISystemConfigure, public ISyste
     result["failed_cases"]=failures;
     result["command_channels"]=9;
     result["precision_shared_command_clip"]=true;
+    if (pwmResponse) result["pwm_servo_response"]=pwmProfile;
 #ifdef HNUTER_NEURAL_ALLOC
     if (totalPolicy) {
       result["actuator_policy"]=learnedAllocation ? "neural" : "geometric";
@@ -351,6 +360,7 @@ class GazeboTracker final: public System, public ISystemConfigure, public ISyste
       result["precision_gyro_delay_ticks"]=direct->precisionGyroDelay();
       result["precision_aligned_actuator_clock"]=direct->precisionAlignedActuatorClock();
       result["precision_rj1_latch_average"]=precisionRj1LatchAverage;
+      if (usePwmTarget) result["servo_angle_observation"]="latched_pwm_target";
     }
     if (precisionTeacherObserver) {
       result["precision_teacher_telemetry"]=true;
@@ -494,6 +504,9 @@ class GazeboTracker final: public System, public ISystemConfigure, public ISyste
       if (!direct) throw std::runtime_error("Aligned actuator clock requires a direct Isaac precision actor");
       direct->setPrecisionAlignedActuatorClock(sdf->Get<bool>("precision_aligned_actuator_clock"));
     }
+    usePwmTarget=sdf->HasElement("use_pwm_servo_target") && sdf->Get<bool>("use_pwm_servo_target");
+    if (usePwmTarget && (!direct || !direct->tracksIsaacPrecision() || !direct->precisionAlignedActuatorClock()))
+      throw std::runtime_error("PWM target observations require an aligned direct precision actor");
     if (sdf->HasElement("precision_rj1_latch_average")) {
       precisionRj1LatchAverage=sdf->Get<bool>("precision_rj1_latch_average");
       if (!direct || !direct->tracksIsaacPrecision() || config["servos"][rj1Channel]["joint"]!="rj1")
@@ -563,6 +576,12 @@ class GazeboTracker final: public System, public ISystemConfigure, public ISyste
     centerOfMass=row<3>(config["base_link_com_urdf_m"]);
     holdSteps=std::lround(contract["target_hold_s"].asDouble()/.0025);
     if (holdSteps!=8) throw std::runtime_error("Unexpected servo hold period");
+    if (sdf->HasElement("pwm_servo_response")) {
+      pwmProfile=read(sdf->Get<std::string>("pwm_servo_response"));
+      if (pwmProfile["joint_order"]!=contract["servo_names"])
+        throw std::runtime_error("PWM response profile must use the actuator contract's servo order");
+      pwmResponse.emplace(pwmProfile,.0025);
+    }
     for (int i=0;i<4;++i) {
       const auto &s=contract["servos"][i];
       if (s["joint"]!=config["servos"][i]["joint"]) throw std::runtime_error("Servo channel order mismatch");
@@ -592,6 +611,9 @@ class GazeboTracker final: public System, public ISystemConfigure, public ISyste
     actuators<<std::setprecision(9)<<"case,t";
     for (const char *field:{"joint","rate","effort","target","raw"})
       for (int i=0;i<4;++i) actuators<<','<<field<<i;
+    if (pwmResponse)
+      for (const char *field:{"internal_target","load_fraction"})
+        for (int i=0;i<4;++i) actuators<<','<<field<<i;
     for (const char *field:{"thrust","command"}) for (int i=0;i<5;++i) samples<<','<<field<<i;
 #ifdef HNUTER_DIRECT_COMPARE
     if (direct && direct->tracksCorrective())
@@ -842,7 +864,7 @@ class GazeboTracker final: public System, public ISystemConfigure, public ISyste
               observerTrace<<'\n';
             }
           } else if (precisionGoal) {
-            auto observation=direct->observeIsaacPrecision(*precisionGoal,current,held);
+            auto observation=direct->observeIsaacPrecision(*precisionGoal,current,held,usePwmTarget);
             if (direct->usesComponentProbe()) {
               const Sample teacherReference=plan.teacherAt(time,centerOfMass);
               V9 nominal;
@@ -1038,11 +1060,17 @@ class GazeboTracker final: public System, public ISystemConfigure, public ISyste
       }
 #endif
     }
-    const V4 effort=(kp.cwiseProduct(held-current.angle)-kd.cwiseProduct(current.rate)).cwiseMax(-effortMax).cwiseMin(effortMax);
+    const V4 &internalTarget=pwmResponse ? pwmResponse->advance(held,lastServoEffort) : held;
+    const V4 effort=(kp.cwiseProduct(internalTarget-current.angle)-kd.cwiseProduct(current.rate)).cwiseMax(-effortMax).cwiseMin(effortMax);
+    lastServoEffort=effort;
     for (int i=0;i<4;++i) write<components::JointForceCmd>(ecm,servos[i],std::vector<double>{effort[i]});
     actuators<<plan.name<<','<<time;
     for (const auto &values:{V4(current.angle),V4(current.rate),V4(effort),V4(held),V4(raw.head<4>())})
       for (double x:values) actuators<<','<<x;
+    if (pwmResponse) {
+      for (double x:internalTarget) actuators<<','<<x;
+      for (double x:pwmResponse->loadFraction()) actuators<<','<<x;
+    }
     actuators<<'\n';
 #ifdef HNUTER_NEURAL_ALLOC
     if (stopOnFailure && failed && age%4==0) {

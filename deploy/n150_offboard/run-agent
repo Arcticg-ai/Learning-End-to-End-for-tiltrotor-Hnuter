@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
+export LD_LIBRARY_PATH="$root/agent/lib"
+if [[ $# -eq 0 ]]; then
+    printf '%s\n' 'Examples: ./run-agent udp4 -p 8888' '          ./run-agent serial -D /dev/serial/by-id/DEVICE -b BAUD'
+    exit 0
+fi
+exec "$root/agent/MicroXRCEAgent" "$@"

@@ -23,6 +23,25 @@ python3 sim/run_demo.py \
 
 使用 `--case triple_a11` 或 `--case triple_b16` 可单独运行一组。结果保存在 `pose_report.json`、`execution.json`、`samples.csv` 与 `actuators.csv`。示例参考文件包含机体参考与起始配平，后续动作由 ONNX 闭环生成。
 
+## 无反馈 PWM 压测
+
+在上述命令中加入 `--pwm-no-feedback --servo-response sim/protocol/feetech_pwm_stress.json`，可复现 7.4 V 舵机响应压测。要对照实测角观测，使用相同的响应配置并省略 `--pwm-no-feedback`。策略读取最近一次已锁存的舵机目标角，记录仍保留 Gazebo 关节真值，供评估指令与实际角度的差异。
+
+压测沿用 50 Hz 指令锁存与原执行器限幅，叠加负载相关的响应。当前配置将额外传输延迟设为 0。配置以飞特空载速度和堵转力矩为尺度，负载响应曲线为仿真假设。`actuators.csv` 依次记录下发目标 `target0` 至 `target3`、加入响应后的内部目标 `internal_target0` 至 `internal_target3`，以及实际关节角 `joint0` 至 `joint3`。
+
+首轮 8 项全部通过全程 5 cm／2° 和末段关节摆幅验收。延长到 90 秒后，+180° 横滚和 A11 三轴复合轨迹仍达标，44 号复合姿态在负载响应下从 46.01 s 起超出位姿门槛，真实角与目标角两组表现一致。
+
+## N150 Offboard 部署
+
+预编译包适用于 Ubuntu 24.04 x86-64 和 ROS 2 Jazzy。包内含 Seed 161 ONNX、PX4 桥接节点、DDS Agent、标定模板和回放自检。解包后运行 `./hnuter check` 和 `./hnuter self-test`，再启动 `./hnuter shadow`。
+
+- [N150 部署包](https://github.com/Arcticg-ai/Learning-End-to-End-for-tiltrotor-Hnuter/releases/download/n150-offboard-seed161-20261204/Hnuter-N150-Offboard-Seed161-Ubuntu24-amd64.tar.gz)
+- [SHA-256 校验文件](https://github.com/Arcticg-ai/Learning-End-to-End-for-tiltrotor-Hnuter/releases/download/n150-offboard-seed161-20261204/Hnuter-N150-Offboard-Seed161-Ubuntu24-amd64.tar.gz.sha256)
+- [安装和 Offboard 台架使用文档](deploy/n150_offboard/README.md)
+- [N150／PX4 ROS 2 接口源码与构建说明](deploy/px4_ros2/README.md)
+
+部署包已通过本机 DDS 回放和未解锁 PX4 SITL 的话题验证。实机飞行还需完成执行器标定，并通过 44 号复合姿态的持续保持验收。
+
 ## 训练源码
 
 `training/distill_wrench_response.py` 拟合动作增量与局部逆响应。`training/compose_roll_response.py` 组合常规和大横滚检查点并导出 ONNX。训练读取按轨迹划分的 `teacher.npz`，其中包含 `raw[N,103]`、`target[N,9]`、`mask[N,9]` 和 `wrench[N,6]`，以及 `case`、`family`、`time`。完整训练数据和机体 STL 由原研究项目提供。

@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>hnuter_pwm_bridge</name>
+  <version>0.1.0</version>
+  <description>Hnuter no-feedback policy inference and PX4 actuator packet interface.</description>
+  <maintainer email="noreply@github.com">Hnuter project</maintainer>
+  <license>UNLICENSED</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>rclcpp</depend>
+  <depend>nav_msgs</depend>
+  <depend>px4_msgs</depend>
+  <depend>std_msgs</depend>
+  <build_depend>eigen</build_depend>
+  <depend>libjsoncpp-dev</depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>

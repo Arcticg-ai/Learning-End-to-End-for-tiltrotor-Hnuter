@@ -231,12 +231,17 @@ class LegacyActor {
     return obs;
   }
 
-  std::array<float,103> observeIsaacPrecision(const V13 &reference,const State &state,const V4 &held) {
+  std::array<float,103> observeIsaacPrecision(const V13 &reference,const State &state,const V4 &held,
+                                             bool usePwmTarget=false) {
     const auto base=observeIsaacReference(reference,state,held);
     std::array<float,103> obs{};
     std::copy(base.begin(),base.end(),obs.begin());
     if (alignedActuatorClock)
       for (int i=0;i<4;++i) obs[19+i]=std::clamp((held[i]-jointTrim[i])/.25,-100.,100.);
+    if (usePwmTarget) {
+      if (!alignedActuatorClock) throw std::runtime_error("PWM observation requires the aligned actuator clock");
+      for (int i=0;i<4;++i) obs[3+i]=.25f*obs[19+i];
+    }
     for (int i=0;i<13;++i) obs[90+i]=reference[i];
     injectReferenceAcceleration(obs,reference);
     return obs;

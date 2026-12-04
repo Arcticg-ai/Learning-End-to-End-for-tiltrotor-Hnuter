@@ -73,6 +73,11 @@ def prepare(args):
                 shutil.copyfileobj(model, copy)
             actor = out / "actor.onnx"
         settings["direct_actor"] = actor
+        if args.pwm_no_feedback:
+            ET.SubElement(plugin, "use_pwm_servo_target").text = "true"
+    if args.servo_response:
+        profile = args.servo_response.resolve(strict=True)
+        ET.SubElement(plugin, "pwm_servo_response").text = str(profile)
     for key, value in settings.items():
         plugin.find(key).text = str(value)
     world = out / "world.sdf"
@@ -105,8 +110,12 @@ def main():
     p.add_argument("--reference", type=Path, default=ROOT / "examples/compound_reference.json.gz")
     p.add_argument("--case", action="append")
     p.add_argument("--teacher", action="store_true")
+    p.add_argument("--pwm-no-feedback", action="store_true", help="Use the latched command as the servo angle observation")
+    p.add_argument("--servo-response", type=Path, help="Apply a PWM servo response stress profile")
     p.add_argument("--timeout", type=float, default=180.)
     args = p.parse_args()
+    if args.teacher and args.pwm_no_feedback:
+        p.error("--pwm-no-feedback is for the deployment actor")
     world, rows = prepare(args)
     env = dict(os.environ, GZ_PARTITION="hnuter_" + uuid.uuid4().hex[:12], GZ_IP="127.0.0.1")
     with (world.parent / "gazebo.log").open("w") as log:

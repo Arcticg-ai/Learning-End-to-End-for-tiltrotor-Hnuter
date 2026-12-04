@@ -35,8 +35,8 @@ python3 sim/run_demo.py \
 
 预编译包适用于 Ubuntu 24.04 x86-64 和 ROS 2 Jazzy。包内含 Seed 161 ONNX、PX4 桥接节点、DDS Agent、标定模板和回放自检。解包后运行 `./hnuter check` 和 `./hnuter self-test`，再启动 `./hnuter shadow`。
 
-- [N150 部署包](https://github.com/Arcticg-ai/Learning-End-to-End-for-tiltrotor-Hnuter/releases/download/n150-offboard-seed161-20261204/Hnuter-N150-Offboard-Seed161-Ubuntu24-amd64.tar.gz)
-- [SHA-256 校验文件](https://github.com/Arcticg-ai/Learning-End-to-End-for-tiltrotor-Hnuter/releases/download/n150-offboard-seed161-20261204/Hnuter-N150-Offboard-Seed161-Ubuntu24-amd64.tar.gz.sha256)
+- [N150 部署包](deploy/n150_offboard/artifacts/Hnuter-N150-Offboard-Seed161-Ubuntu24-amd64.tar.gz)
+- [SHA-256 校验文件](deploy/n150_offboard/artifacts/Hnuter-N150-Offboard-Seed161-Ubuntu24-amd64.tar.gz.sha256)
 - [安装和 Offboard 台架使用文档](deploy/n150_offboard/README.md)
 - [N150／PX4 ROS 2 接口源码与构建说明](deploy/px4_ros2/README.md)
 

@@ -1,0 +1,82 @@
+{
+  "version": "R18-primary-P6.2-D0.26",
+  "voltage_V": 8.4,
+  "physics_dt_s": 0.0025,
+  "target_hold_s": 0.02,
+  "derivative_source": "measured_joint_velocity",
+  "servo_names": [
+    "rj2",
+    "lj2",
+    "rj1",
+    "lj1"
+  ],
+  "servos": [
+    {
+      "joint": "rj2",
+      "topic": "servo_0",
+      "lower": -3.141592653589793,
+      "upper": 3.141592653589793,
+      "kp": 6.2,
+      "kd": 0.26,
+      "effort_min": -3.0,
+      "effort_max": 3.0,
+      "passive_damping": 0.0,
+      "passive_friction": 0.0,
+      "model": "FT8346M",
+      "velocity_limit": 10.0
+    },
+    {
+      "joint": "lj2",
+      "topic": "servo_1",
+      "lower": -3.141592653589793,
+      "upper": 3.141592653589793,
+      "kp": 6.2,
+      "kd": 0.26,
+      "effort_min": -3.0,
+      "effort_max": 3.0,
+      "passive_damping": 0.0,
+      "passive_friction": 0.0,
+      "model": "FT8346M",
+      "velocity_limit": 10.0
+    },
+    {
+      "joint": "rj1",
+      "topic": "servo_2",
+      "lower": -3.141592653589793,
+      "upper": 3.141592653589793,
+      "kp": 0.344964875,
+      "kd": 0.011044929485862429,
+      "effort_min": -3.0,
+      "effort_max": 3.0,
+      "passive_damping": 0.0,
+      "passive_friction": 0.0,
+      "model": "FT6335M",
+      "velocity_limit": 10.0
+    },
+    {
+      "joint": "lj1",
+      "topic": "servo_3",
+      "lower": -3.141592653589793,
+      "upper": 3.141592653589793,
+      "kp": 0.344964875,
+      "kd": 0.015771081489082177,
+      "effort_min": -3.0,
+      "effort_max": 3.0,
+      "passive_damping": 0.0,
+      "passive_friction": 0.0,
+      "model": "FT6335M",
+      "velocity_limit": 10.0
+    }
+  ],
+  "law": "clip(kp*(held_target-q)-kd*qd,effort_min,effort_max)",
+  "mainbody_com_unchanged": true,
+  "provenance": "User selected fixed-base tested candidate; not identified stock servo gains.",
+  "limitations": [
+    "Primary P=6.2 D=0.26 selected by user; no physical servo identification.",
+    "Secondary PD and paper benchmark torque/speed limits unchanged.",
+    "Existing weights were trained under R17 PD; new-model free-flight validation outstanding."
+  ],
+  "R7_used_for_selection": false,
+  "parent_contract_sha256": "d692def3d8a7fde174c8873524cacbb41fa8a713a350c2a275719c5e725fab04",
+  "limit_source": "Paper benchmark envelope, not an 8.4V hardware identification"
+}

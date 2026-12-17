@@ -1,0 +1,26 @@
+{
+  "A": {
+    "path": "controllers/structured-a-b06/b-plus-06.onnx.gz",
+    "sha256": "beb77deeaffe4340583efc42a3f7397fe691e76ed34800434cd085afa6e6ce37",
+    "inputs": [
+      {
+        "name": "observations",
+        "shape": [
+          "batch",
+          103
+        ],
+        "type": "tensor(float)"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "actions",
+        "shape": [
+          "batch",
+          9
+        ],
+        "type": "tensor(float)"
+      }
+    ]
+  }
+}

@@ -1,5 +1,7 @@
 # Learning-End-to-End-for-tiltrotor-Hnuter
 
+[**控制器对照与模型下载**](controllers/README.md) · G1–G4 外环与分配对照、R18、结构化 A、旧 Seed 161、原生 PD＋DLS。以下部署说明对应原版 Seed 161。
+
 Hnuter 倾转旋翼的实时九路闭环控制。策略以 100 Hz 从 Gazebo 状态和机体运动参考生成四路舵机目标角和五路旋翼推力。离线因果教师提供闭环动作示范，机体几何提供局部逆响应标签。推理时，单个 ONNX 图按参考姿态融合常规与大横滚响应，并处理执行器限幅。
 
 ![Hnuter 控制框架](docs/framework.svg)

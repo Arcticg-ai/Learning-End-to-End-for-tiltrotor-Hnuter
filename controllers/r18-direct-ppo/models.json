@@ -1,0 +1,26 @@
+{
+  "R18": {
+    "path": "controllers/r18-direct-ppo/seed162-update400.onnx.gz",
+    "sha256": "3e6041f8e819d456a2a0cbfffe190edfd8c7f603d743e57bfbfc4d8bbc41be79",
+    "inputs": [
+      {
+        "name": "observations",
+        "shape": [
+          "batch",
+          84
+        ],
+        "type": "tensor(float)"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "actions",
+        "shape": [
+          "batch",
+          9
+        ],
+        "type": "tensor(float)"
+      }
+    ]
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "group": 2,
+  "steps_per_seed": 983040,
+  "rollouts": 20,
+  "parameters": {
+    "outer": 0,
+    "allocation": 50284,
+    "static": 0
+  },
+  "training_pulses": 1707,
+  "optimizer_audit": {
+    "161": {
+      "updates": 160,
+      "mean_kl": 0.0009827223810134455,
+      "delta": {
+        "outer": 0.0,
+        "allocation": 0.008683124700584854,
+        "static": 0.0
+      },
+      "joint_rms_deg": 0.00023863096430432051,
+      "rotor_rms_N": 4.6654295147163793e-05,
+      "onnx": 3.4332275390625e-05
+    },
+    "162": {
+      "updates": 160,
+      "mean_kl": 0.000937819539103657,
+      "delta": {
+        "outer": 0.0,
+        "allocation": 0.008551434633087638,
+        "static": 0.0
+      },
+      "joint_rms_deg": 0.0002728237595874816,
+      "rotor_rms_N": 4.27149461756926e-05,
+      "onnx": 3.4332275390625e-05
+    },
+    "163": {
+      "updates": 160,
+      "mean_kl": 0.0009976750938221813,
+      "delta": {
+        "outer": 0.0,
+        "allocation": 0.007937662653001719,
+        "static": 0.0
+      },
+      "joint_rms_deg": 0.0003118905005976558,
+      "rotor_rms_N": 5.353378219297156e-05,
+      "onnx": 3.4332275390625e-05
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "S161": {
+    "path": "models/seed161.onnx.gz",
+    "sha256": "8cb7bb8fea874eccbc5f2aca59f5e000bb5607c075bd8797839143ffb7968fd6",
+    "inputs": [
+      {
+        "name": "observations",
+        "shape": [
+          "batch",
+          103
+        ],
+        "type": "tensor(float)"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "actions",
+        "shape": [
+          "batch",
+          9
+        ],
+        "type": "tensor(float)"
+      }
+    ]
+  }
+}

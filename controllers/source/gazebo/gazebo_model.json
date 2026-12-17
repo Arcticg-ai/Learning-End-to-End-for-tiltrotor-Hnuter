@@ -1,0 +1,273 @@
+{
+  "source_sha256": "b2a0bbc07d0a1588b8db3496db75d841a764f4aa89ae23fabfcf7f71af718d41",
+  "nominal_mass_kg": 4.499999980000001,
+  "nominal_com_model_m": [
+    -0.10491714014645873,
+    0.0010965586443656412,
+    -0.004042644999284759
+  ],
+  "servos": [
+    {
+      "joint": "rj2",
+      "topic": "servo_0",
+      "lower": -3.141592653589793,
+      "upper": 3.141592653589793,
+      "kp": 6.2,
+      "kd": 0.26,
+      "effort_min": -3.0,
+      "effort_max": 3.0,
+      "passive_damping": 0.0,
+      "passive_friction": 0.0,
+      "model": "FT8346M",
+      "velocity_limit": 10.0
+    },
+    {
+      "joint": "lj2",
+      "topic": "servo_1",
+      "lower": -3.141592653589793,
+      "upper": 3.141592653589793,
+      "kp": 6.2,
+      "kd": 0.26,
+      "effort_min": -3.0,
+      "effort_max": 3.0,
+      "passive_damping": 0.0,
+      "passive_friction": 0.0,
+      "model": "FT8346M",
+      "velocity_limit": 10.0
+    },
+    {
+      "joint": "rj1",
+      "topic": "servo_2",
+      "lower": -3.141592653589793,
+      "upper": 3.141592653589793,
+      "kp": 0.344964875,
+      "kd": 0.011044929485862429,
+      "effort_min": -3.0,
+      "effort_max": 3.0,
+      "passive_damping": 0.0,
+      "passive_friction": 0.0,
+      "model": "FT6335M",
+      "velocity_limit": 10.0
+    },
+    {
+      "joint": "lj1",
+      "topic": "servo_3",
+      "lower": -3.141592653589793,
+      "upper": 3.141592653589793,
+      "kp": 0.344964875,
+      "kd": 0.015771081489082177,
+      "effort_min": -3.0,
+      "effort_max": 3.0,
+      "passive_damping": 0.0,
+      "passive_friction": 0.0,
+      "model": "FT6335M",
+      "velocity_limit": 10.0
+    }
+  ],
+  "rotors": [
+    {
+      "index": 0,
+      "body": "xy1",
+      "joint": "xyj1",
+      "parent": "r1",
+      "direction_urdf": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "zero_position_model": [
+        -1.0508702918078338e-06,
+        -0.4100004078542602,
+        0.032818204204113466
+      ],
+      "zero_axis_model": [
+        -5.551115123125783e-17,
+        1.9721522630525295e-31,
+        1.0
+      ],
+      "turning_direction": 1,
+      "bidirectional": false,
+      "motorConstant": 8.54858e-05,
+      "momentConstant": 0.016,
+      "maxRotVelocity": 1000.0,
+      "timeConstantUp": 0.001,
+      "timeConstantDown": 0.002,
+      "rotorDragCoefficient": 8.06428e-05,
+      "rollingMomentCoefficient": 1e-06,
+      "rotorVelocitySlowdownSim": 10.0,
+      "max_thrust_N": 85.4858
+    },
+    {
+      "index": 1,
+      "body": "xy2",
+      "joint": "xyj2",
+      "parent": "r1",
+      "direction_urdf": [
+        0.0,
+        -3.5897930298416118e-09,
+        -1.0
+      ],
+      "zero_position_model": [
+        6.976752847431571e-07,
+        -0.40999915881026766,
+        -0.05718177985145797
+      ],
+      "zero_axis_model": [
+        3.5897857578808005e-09,
+        -1.2753480965986343e-23,
+        1.0
+      ],
+      "turning_direction": -1,
+      "bidirectional": false,
+      "motorConstant": 8.54858e-05,
+      "momentConstant": 0.016,
+      "maxRotVelocity": 1000.0,
+      "timeConstantUp": 0.001,
+      "timeConstantDown": 0.002,
+      "rotorDragCoefficient": 8.06428e-05,
+      "rollingMomentCoefficient": 1e-06,
+      "rotorVelocitySlowdownSim": 10.0,
+      "max_thrust_N": 85.4858
+    },
+    {
+      "index": 2,
+      "body": "xy3",
+      "joint": "xyj3",
+      "parent": "l1",
+      "direction_urdf": [
+        6.938893903907228e-18,
+        -3.589793029841612e-09,
+        -1.0
+      ],
+      "zero_position_model": [
+        -6.737350952356325e-08,
+        0.4073687000346228,
+        -0.05710356339863844
+      ],
+      "zero_axis_model": [
+        3.5897859753619215e-09,
+        0.05939488891720686,
+        0.998234565205249
+      ],
+      "turning_direction": 1,
+      "bidirectional": false,
+      "motorConstant": 8.54858e-05,
+      "momentConstant": 0.016,
+      "maxRotVelocity": 1000.0,
+      "timeConstantUp": 0.001,
+      "timeConstantDown": 0.002,
+      "rotorDragCoefficient": 8.06428e-05,
+      "rollingMomentCoefficient": 1e-06,
+      "rotorVelocitySlowdownSim": 10.0,
+      "max_thrust_N": 85.4858
+    },
+    {
+      "index": 3,
+      "body": "xy4",
+      "joint": "xyj4",
+      "parent": "l1",
+      "direction_urdf": [
+        0.0,
+        -2.465190328815662e-32,
+        1.0
+      ],
+      "zero_position_model": [
+        -1.0904494488029334e-07,
+        0.4127142799447296,
+        0.032737546483325164
+      ],
+      "zero_axis_model": [
+        1.6196997005584559e-16,
+        0.059394888917207754,
+        0.998234565205249
+      ],
+      "turning_direction": -1,
+      "bidirectional": false,
+      "motorConstant": 8.54858e-05,
+      "momentConstant": 0.016,
+      "maxRotVelocity": 1000.0,
+      "timeConstantUp": 0.001,
+      "timeConstantDown": 0.002,
+      "rotorDragCoefficient": 8.06428e-05,
+      "rollingMomentCoefficient": 1e-06,
+      "rotorVelocitySlowdownSim": 10.0,
+      "max_thrust_N": 85.4858
+    },
+    {
+      "index": 4,
+      "body": "xy5",
+      "joint": "xyj5",
+      "parent": "base_link",
+      "direction_urdf": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "zero_position_model": [
+        -0.7679998121196051,
+        -1.1005704686877807e-06,
+        0.015583802641875526
+      ],
+      "zero_axis_model": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "turning_direction": 1,
+      "bidirectional": true,
+      "motorConstant": 8.54858e-05,
+      "momentConstant": 0.016,
+      "maxRotVelocity": 1000.0,
+      "timeConstantUp": 0.001,
+      "timeConstantDown": 0.002,
+      "rotorDragCoefficient": 8.06428e-05,
+      "rollingMomentCoefficient": 1e-06,
+      "rotorVelocitySlowdownSim": 10.0,
+      "max_thrust_N": 85.4858
+    }
+  ],
+  "conversion": "R16 mass/inertia/COM/PD/angle bounds retained. All four tilt joints use paper torque=3 Nm and speed=10 rad/s.",
+  "base_link_com_urdf_m": [
+    -0.15,
+    0.0,
+    0.0
+  ],
+  "sdf_sha256": "ed82f5c6fe58deb82905a1bb477561d362a76fd65505a40d3a6ff2b4006f4421",
+  "urdf_sha256": "a90bae1ba01cfd203b8f970d74896577891fc2ad24bf677e442bde1164482658",
+  "hover_trim_joint_positions_rad": [
+    0.006219761572045841,
+    -0.006181366551155236,
+    0.030169627182416718,
+    0.029446381285250883
+  ],
+  "hover_trim_servos_rad": [
+    0.6369429497319002,
+    -0.5678666148003135,
+    0.02947793382151193,
+    0.030105368353162482
+  ],
+  "hover_trim_thrusts_N": [
+    9.50403862070108,
+    9.50312109006052,
+    9.574753650741046,
+    9.550369841589356,
+    6.030695047452663
+  ],
+  "hover_trim_holding_effort_Nm": [
+    0.21757734576316565,
+    -0.19376168145161488,
+    -0.00023860991378285034,
+    0.00022732739150874173
+  ],
+  "trim_solver": {
+    "source": "R15 independent physical solver, no R7 values retained"
+  },
+  "revision": "R17-paper-limits",
+  "parent_manifest_sha256": "ae90bd54ee7821eb727ff9e07b438c2b244371983e7680349ed9ef3985981a03",
+  "signal_velocity_reference_rad_s": [
+    4.7599888690754435,
+    4.7599888690754435,
+    5.454153912482279,
+    5.454153912482279
+  ]
+}

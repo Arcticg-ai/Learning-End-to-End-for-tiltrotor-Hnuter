@@ -1,0 +1,117 @@
+{
+  "PrePPO_fix": {
+    "path": "controllers/g3-joint-ppo/input-scaling/pre-ppo.onnx.gz",
+    "sha256": "eb9f2bee6bf21ff14d0ce0bcfd60a0a1f64ed1a032f0243c59eebeb75d3580f1",
+    "inputs": [
+      {
+        "name": "observations",
+        "shape": [
+          "batch",
+          103
+        ],
+        "type": "tensor(float)"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "actions",
+        "shape": [
+          "batch",
+          9
+        ],
+        "type": "tensor(float)"
+      }
+    ],
+    "checkpoint": "b82832fb35127208586475409b0b206a1c5ea7470d5d920cdc6cd3525675d090",
+    "source": "e76f3d17f427a92ce1421a99a681eb25611e8b95e35391ccffc95afa3db4bff5",
+    "max_error": 3.814697265625e-05,
+    "n": 2280
+  },
+  "Init_161": {
+    "path": "controllers/g3-joint-ppo/input-scaling/seed161.onnx.gz",
+    "sha256": "2ca00fbded5cf4584fc3983d38dc4d21583635452b1f831b7e1de2e62e8acd6b",
+    "inputs": [
+      {
+        "name": "observations",
+        "shape": [
+          "batch",
+          103
+        ],
+        "type": "tensor(float)"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "actions",
+        "shape": [
+          "batch",
+          9
+        ],
+        "type": "tensor(float)"
+      }
+    ],
+    "checkpoint": "d7b45352e96cc0d6a07c288e749dff0394b924c7ab1e0308924be06f13cc9614",
+    "parent": "eac8b457f7802144191f9699c0a093d2e472469b7f88aafc775195e604a3c492",
+    "max_error": 3.4332275390625e-05,
+    "n": 2280,
+    "trainable": 4576
+  },
+  "Init_162": {
+    "path": "controllers/g3-joint-ppo/input-scaling/seed162.onnx.gz",
+    "sha256": "0d62ad8885c434b21186b45bd2e89ef0671acf0177ea1a0603c8b92f028af8ac",
+    "inputs": [
+      {
+        "name": "observations",
+        "shape": [
+          "batch",
+          103
+        ],
+        "type": "tensor(float)"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "actions",
+        "shape": [
+          "batch",
+          9
+        ],
+        "type": "tensor(float)"
+      }
+    ],
+    "checkpoint": "3b5894c43d1a8a5ac6b4acfaaee47088bd050075d3b2922c0424c4b446c79b98",
+    "parent": "ea0a63f4989fa0f0a30888f43798769c50a5a3daefba9cd3fa6170b6eed8d995",
+    "max_error": 3.4332275390625e-05,
+    "n": 2280,
+    "trainable": 4576
+  },
+  "Init_163": {
+    "path": "controllers/g3-joint-ppo/input-scaling/seed163.onnx.gz",
+    "sha256": "16030590f3ab17366b3479b65167ef507f09a1ee33037f00ae51b3a7039322d1",
+    "inputs": [
+      {
+        "name": "observations",
+        "shape": [
+          "batch",
+          103
+        ],
+        "type": "tensor(float)"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "actions",
+        "shape": [
+          "batch",
+          9
+        ],
+        "type": "tensor(float)"
+      }
+    ],
+    "checkpoint": "b9e6ab562d17c308658e24e0b794cc3cd7916a68579055740aaf9f39150ad4fd",
+    "parent": "516bb00639c26a98a45dd04c6d6ad85986f893ca4273eb6ca57dd366bf3d26a2",
+    "max_error": 3.4332275390625e-05,
+    "n": 2280,
+    "trainable": 4576
+  }
+}

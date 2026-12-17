@@ -1,0 +1,134 @@
+{
+  "G1_0": {
+    "path": "controllers/g1-ppo-outer-dls/before-ppo.onnx.gz",
+    "sha256": "8fdddeae17650fd478877ca6c69728c69ad4968ca98b50ede4bded30f17f340f",
+    "inputs": [
+      {
+        "name": "observations",
+        "shape": [
+          "batch",
+          103
+        ],
+        "type": "tensor(float)"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "actions",
+        "shape": [
+          "batch",
+          9
+        ],
+        "type": "tensor(float)"
+      }
+    ],
+    "checkpoint": "4bc3b6c119591beaeaaa7183b9dd2c320f05e0b40e2bedc3e838044474286c00",
+    "parent": "e76f3d17f427a92ce1421a99a681eb25611e8b95e35391ccffc95afa3db4bff5",
+    "max_error": 9.059906005859375e-06,
+    "n": 2280,
+    "trainable": {
+      "outer": 3230,
+      "allocation": 0,
+      "static": 0
+    }
+  },
+  "G1_161": {
+    "path": "controllers/g1-ppo-outer-dls/seed161.onnx.gz",
+    "sha256": "b02bd165bdbbc87018d1c9514cbffed66b715e74c322d57068d59de0f56012e0",
+    "inputs": [
+      {
+        "name": "observations",
+        "shape": [
+          "batch",
+          103
+        ],
+        "type": "tensor(float)"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "actions",
+        "shape": [
+          "batch",
+          9
+        ],
+        "type": "tensor(float)"
+      }
+    ],
+    "checkpoint": "aecfff77a83089aba536a0ac2a5d9be8a19ddc39a1e1336b970d0624f9bfd75c",
+    "parent": "e76f3d17f427a92ce1421a99a681eb25611e8b95e35391ccffc95afa3db4bff5",
+    "max_error": 1.1444091796875e-05,
+    "n": 2280,
+    "trainable": {
+      "outer": 3230,
+      "allocation": 0,
+      "static": 0
+    }
+  },
+  "G1_162": {
+    "path": "controllers/g1-ppo-outer-dls/seed162.onnx.gz",
+    "sha256": "5dce98c4bbc4f0a8630c1ed29c98a8295ab60eab67b48340d86c7c5a126ee5a7",
+    "inputs": [
+      {
+        "name": "observations",
+        "shape": [
+          "batch",
+          103
+        ],
+        "type": "tensor(float)"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "actions",
+        "shape": [
+          "batch",
+          9
+        ],
+        "type": "tensor(float)"
+      }
+    ],
+    "checkpoint": "b2e65b2468b950ef5e3de119887c04ea75f61665470d6fc9648ae6ccd1c8dde8",
+    "parent": "e76f3d17f427a92ce1421a99a681eb25611e8b95e35391ccffc95afa3db4bff5",
+    "max_error": 1.1444091796875e-05,
+    "n": 2280,
+    "trainable": {
+      "outer": 3230,
+      "allocation": 0,
+      "static": 0
+    }
+  },
+  "G1_163": {
+    "path": "controllers/g1-ppo-outer-dls/seed163.onnx.gz",
+    "sha256": "74c2fa50a73ddd6c31a1f9212831f377b9c208ff1de283769e32b33a114531a0",
+    "inputs": [
+      {
+        "name": "observations",
+        "shape": [
+          "batch",
+          103
+        ],
+        "type": "tensor(float)"
+      }
+    ],
+    "outputs": [
+      {
+        "name": "actions",
+        "shape": [
+          "batch",
+          9
+        ],
+        "type": "tensor(float)"
+      }
+    ],
+    "checkpoint": "546f0c9457b9735125166fff1171ee26dad10f48212a2783f2315088043149be",
+    "parent": "e76f3d17f427a92ce1421a99a681eb25611e8b95e35391ccffc95afa3db4bff5",
+    "max_error": 1.1444091796875e-05,
+    "n": 2280,
+    "trainable": {
+      "outer": 3230,
+      "allocation": 0,
+      "static": 0
+    }
+  }
+}

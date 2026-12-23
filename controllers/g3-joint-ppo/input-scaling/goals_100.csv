@@ -1,5 +1,0 @@
-model,goal,goal_n,goal_complete,ever,goal_median_s,path,sha256
-PrePPO_fix,84,100,95,86,4.05,controllers/g3-joint-ppo/input-scaling/pre-ppo.onnx.gz,eb9f2bee6bf21ff14d0ce0bcfd60a0a1f64ed1a032f0243c59eebeb75d3580f1
-Init_161,84,100,98,86,4.05,controllers/g3-joint-ppo/input-scaling/seed161.onnx.gz,2ca00fbded5cf4584fc3983d38dc4d21583635452b1f831b7e1de2e62e8acd6b
-Init_162,84,100,96,88,4.05,controllers/g3-joint-ppo/input-scaling/seed162.onnx.gz,0d62ad8885c434b21186b45bd2e89ef0671acf0177ea1a0603c8b92f028af8ac
-Init_163,84,100,96,87,4.05,controllers/g3-joint-ppo/input-scaling/seed163.onnx.gz,16030590f3ab17366b3479b65167ef507f09a1ee33037f00ae51b3a7039322d1

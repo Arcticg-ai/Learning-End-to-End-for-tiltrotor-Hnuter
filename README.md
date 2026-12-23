@@ -1,68 +1,56 @@
-# Learning-End-to-End-for-tiltrotor-Hnuter
+# Hnuter R18 · 6 kg NUC 只读台架版 v2
 
-[**原版 R18 控制代码及机载 CPU 自检**](controllers/r18-direct-ppo/README.md) · 84 维输入、九路直出。提供首批第 200 轮的三个种子和第 400 轮冻结基线。运行 `python3 controllers/r18-direct-ppo/r18.py self-test` 验证推理，输出仅供记录。
+**程序订阅 PX4 的状态，在 NUC 上运行原始 seed162-update400 网络，把关节估计、推理结果和交接预演写入本地日志。** 九路候选值不会发送给飞控。程序不请求切模式、解锁、改参，也不启动外部控制器或 DDS Agent。
 
-[**控制器对照与模型下载**](controllers/README.md) · G1–G4 外环与分配对照、R18、结构化 A、旧 Seed 161、原生 PD＋DLS。以下部署说明对应原版 Seed 161。
+## 首次上机
 
-Hnuter 倾转旋翼的实时九路闭环控制。策略以 100 Hz 从 Gazebo 状态和机体运动参考生成四路舵机目标角和五路旋翼推力。离线因果教师提供闭环动作示范，机体几何提供局部逆响应标签。推理时，单个 ONNX 图按参考姿态融合常规与大横滚响应，并处理执行器限幅。
+台架测试前卸下全部桨叶，保持飞控未解锁。按现场流程启动已有 PX4、定位和 DDS 链路。台架测试不需要另开旧 R18 直控程序。参考 [PX4 执行器测试注意事项](https://docs.px4.io/main/en/config/actuators) 和 [ROS 2 话题与对时](https://docs.px4.io/main/en/ros2/user_guide)。
 
-![Hnuter 控制框架](docs/framework.svg)
-
-## Gazebo 验证
-
-三个种子分别通过 66/66 条独立轨迹、132/132 次受扰持续恢复和 24/24 项历史回归。无扰轨迹使用全程 5 cm／2° 判据。本仓库携带 Seed 161 的最终 ONNX 和两条三轴大复合姿态参考。Gazebo 验证使用仿真状态真值和 10 ms 角速度观测延迟。详细结果见 [验收记录](docs/acceptance.json)。
-
-## 构建并运行
-
-需要 Python 3.10+、CMake、C++17、Gazebo Harmonic (`gz-sim8`)、Eigen3、JsonCpp 和 ONNX Runtime C++ 发行包。原实验使用 ONNX Runtime 1.20.1。`ONNXRUNTIME_ROOT` 指向包含 `include/` 和 `lib/` 的目录。`HNUTER_MESH_ROOT` 指向原机型的 `model/meshes`，其中包含 `base_link.STL`、`l1.STL`、`l2.STL`、`r1.STL`、`r2.STL` 和 `xy1.STL` 至 `xy5.STL`。
+在含有 r18 启动文件的目录运行。自检无需 ROS 2、网络或 GPU。
 
 ```bash
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DONNXRUNTIME_ROOT="$ONNXRUNTIME_ROOT"
-cmake --build build --parallel
-python3 sim/run_demo.py \
-  --plugin build/libHnuterMatchedTeacher.so \
-  --meshes "$HNUTER_MESH_ROOT" \
-  --out runs/demo
+./r18 verify
+./r18 self-test
+./r18 bench --seconds 60
 ```
 
-使用 `--case triple_a11` 或 `--case triple_b16` 可单独运行一组。结果保存在 `pose_report.json`、`execution.json`、`samples.csv` 与 `actuators.csv`。示例参考文件包含机体参考与起始配平，后续动作由 ONNX 闭环生成。
-
-## 无反馈 PWM 压测
-
-在上述命令中加入 `--pwm-no-feedback --servo-response sim/protocol/feetech_pwm_stress.json`，可复现 7.4 V 舵机响应压测。要对照实测角观测，使用相同的响应配置并省略 `--pwm-no-feedback`。策略读取最近一次已锁存的舵机目标角，记录仍保留 Gazebo 关节真值，供评估指令与实际角度的差异。
-
-压测沿用 50 Hz 指令锁存与原执行器限幅，叠加负载相关的响应。当前配置将额外传输延迟设为 0。配置以飞特空载速度和堵转力矩为尺度，负载响应曲线为仿真假设。`actuators.csv` 依次记录下发目标 `target0` 至 `target3`、加入响应后的内部目标 `internal_target0` 至 `internal_target3`，以及实际关节角 `joint0` 至 `joint3`。
-
-首轮 8 项全部通过全程 5 cm／2° 和末段关节摆幅验收。延长到 90 秒后，+180° 横滚和 A11 三轴复合轨迹仍达标，44 号复合姿态在负载响应下从 46.01 s 起超出位姿门槛，真实角与目标角两组表现一致。
-
-## N150 Offboard 部署
-
-预编译包适用于 Ubuntu 24.04 x86-64 和 ROS 2 Jazzy。包内含 Seed 161 ONNX、PX4 桥接节点、DDS Agent、标定模板和回放自检。解包后运行 `./hnuter check` 和 `./hnuter self-test`，再启动 `./hnuter shadow`。
-
-- [N150 部署包](deploy/n150_offboard/artifacts/Hnuter-N150-Offboard-Seed161-Ubuntu24-amd64.tar.gz)
-- [SHA-256 校验文件](deploy/n150_offboard/artifacts/Hnuter-N150-Offboard-Seed161-Ubuntu24-amd64.tar.gz.sha256)
-- [安装和 Offboard 台架使用文档](deploy/n150_offboard/README.md)
-- [N150／PX4 ROS 2 接口源码与构建说明](deploy/px4_ros2/README.md)
-
-部署包已通过本机 DDS 回放和未解锁 PX4 SITL 的话题验证。实机飞行还需完成执行器标定，并通过 44 号复合姿态的持续保持验收。
-
-## 训练源码
-
-`training/distill_wrench_response.py` 拟合动作增量与局部逆响应。`training/compose_roll_response.py` 组合常规和大横滚检查点并导出 ONNX。训练读取按轨迹划分的 `teacher.npz`，其中包含 `raw[N,103]`、`target[N,9]`、`mask[N,9]` 和 `wrench[N,6]`，以及 `case`、`family`、`time`。完整训练数据和机体 STL 由原研究项目提供。
-
-可选的因果教师插件用于重新采集监督数据。使用带 `split=train`、`family` 和 `precision_goal_100hz` 的训练参考计划，名义轨迹经全程 5 cm／2° 检查后再打包。正式训练也接收按同一格式保存的受扰恢复和大横滚样本。
+- **bench** 接收真实姿态、角速度、位置、速度和飞控状态。执行器输入固定为 6 kg 模型悬停指令，日志标记 model_trim。适合未解锁时没有有效电机回显的台架。飞控状态缺失、失效或显示已解锁时不能继续有效推理。此模式用于核对时序、坐标和运行环境，无法验证实际舵机响应。
+- **live** 仍然只读。额外订阅 PX4 真实电机、舵机指令回显，日志标记 reported。只使用同一发布时间的五路电机和四路舵机值，不接受非数值、越界或反转掩码不匹配的值。回显缺失时记录原因并等待。保持未解锁，台架没有回显时使用 bench。
+- **replay** 用保存的观测与回显重新运行策略，核对网络动作、上一拍动作、关节估计、九路输出和过渡曲线。复核记录来自同一版本时运行以下命令，目录替换为终端显示的实际路径。
 
 ```bash
-python3 -m pip install -r training/requirements.txt
-cmake -S . -B build -DBUILD_CAUSAL_TEACHER=ON -DONNXRUNTIME_ROOT="$ONNXRUNTIME_ROOT"
-cmake --build build --parallel
-python3 sim/run_demo.py --teacher --plugin build/libCausalAirborneTeacher.so \
-  --meshes "$HNUTER_MESH_ROOT" --reference "$TRAIN_REFERENCE" --out runs/teacher
-python3 training/pack_teacher.py runs/teacher --out runs/nominal/shard_000/teacher.npz
-python3 training/distill_wrench_response.py --data "$NOMINAL_CORPUS" \
-  --feedback "$RECOVERY_CORPUS" --additional "$LARGE_ROLL_CORPUS" \
-  --geometry training/geometry.json --policy training/causal_teacher.json \
-  --output runs/fitted --seed 161 --updates 2600 --bound-correction
+./r18 live --seconds 60
+./r18 replay runs/记录目录
 ```
 
-拟合时每个轨迹族需提供多条独立轨迹，以便按整条轨迹留出验证。导出组合策略时，使用 `compose_roll_response.py --help` 查看两个分支检查点、教师配置和几何的参数。
+Ubuntu 24.04 x86-64、Python 3.12、ROS 2 Jazzy 和与飞控匹配的 px4_msgs。附带单线程 ONNX Runtime 1.20.1。脚本在 ROS 环境未加载时尝试 /opt/ros/jazzy，默认尝试 ~/px4_ws_ros2/install/local_setup.bash。自定义工作区可指定环境变量 R18_PX4_SETUP 指向其 install/setup.bash。沿用已有 ROS_DOMAIN_ID。命名空间如 /px4_1 可用 --prefix /px4_1。默认使用当前进程获准的 CPU 并排除 4、5，允许核为空时退出。四核机可用 CPU 0～3。
+
+## 如何判读结果
+
+每次运行在 runs 下创建一个以 UTC 时间命名的独立目录。可以用 --out 指定父目录。默认持续 60 秒，--seconds 0 持续到 Ctrl+C。session.json 记录模型和话题，ticks.jsonl 逐周期记录输入与结果，summary.json 汇总有效帧、运行中断和耗时。
+
+| 字段 | 含义 |
+|---|---|
+| valid、invalid、skipped_slots | 有效推理、无效周期、调度跳过的周期数。节点启动等待 DDS 发现期间也会计入无效周期 |
+| breaks_after_valid、longest_consecutive | 进入有效推理后中断的段数，连续有效帧数的最大值 |
+| preview_full_frames | 连续预热和 1 秒过渡之后，预演值完全等于 R18 候选值的帧数。没有实际接管 |
+| inference_us、lateness_us | 从舵角估计到预演结束的计算时间、调度迟到时间，单位微秒 |
+| observation_interval_us | 同一连续段中相邻观测时刻的间隔，期望 10000 μs。须与断段和跳过计数一起判读 |
+| latest、att、gyro、pos、motor、servo | 每组三元数依次为源时间、发布时间和接收单调时间。前两项在对时后的 PX4 时间轴，第三项在 NUC 单调时间轴。执行器按发布时刻配对 |
+| goal_us、deadline_us、consume_us、infer_start_us、infer_end_us | 观测目标时刻及本机调度、消费和计算时间。goal_us 为对时后的时间，其余为单调时间 |
+| echo、estimated_rad、r18、preview | 物理量回显、估计角、纯网络候选和交接预演。九路顺序为 rj2、lj2、rj1、lj1（rad）再接 xyj1～xyj5（N） |
+| servo_delta_deg、main_delta_N、tail_delta_N | 网络候选相对输入回显的最大舵角差、主桨合力标量差和尾推差。推力由指令换算 |
+| arrivals | 新收到的各话题时序，每项依次为话题、源时间、发布时间、回调接收单调时间。按时间戳判读，边界处可能跨记录行。对照相邻源时间差和相邻接收时间差可定位延迟 |
+| total_late_us、prior_tick_done_us | 相对原计划的迟到时间，含跳过周期。上一拍完成写日志的单调时间 |
+| reason | 该拍失败原因。缺失数据、时钟跳变、估计器重置、模式变化、超时等都会清空历史并重新预热 |
+
+退出码 0 表示至少完成一段预演，期间未检测到有效推理断段或调度跳拍。2 表示收不到有效数据或接收出错，3 表示有数据但连续时长不足以达到预演终点，4 表示曾完成预演但出现过断段或调度跳拍。自检和运行结果不构成实飞放行。
+
+## 数据来源与采样约定
+
+- 基本话题为 /fmu/out/vehicle_attitude、vehicle_angular_velocity、vehicle_local_position_v1 和 vehicle_status_v1。live 还读 actuator_motors、actuator_servos，均在同一个 /fmu/out 前缀下。需要有效位置和速度。采用 BEST_EFFORT、VOLATILE，订阅队列深度 16。状态由 NED/FRD 转到 ENU/FLU。使用 PX4 估计点的位置与速度，未校正传感器到模型质心的杆臂。
+- 每 10 ms 取目标时刻前移 15 ms 的数据，用已到达的两侧样本对姿态做球面插值、对角速度做线性插值，跨度上限 12 ms。位置与速度按低频话题插值，跨度上限 35 ms。缺右样本时最多保持 30 ms，并记录 position_hold_us。执行器使用目标时刻以前的最近配对回显，最大年龄 30 ms。状态年龄上限 1 秒。时钟采用与机载系统时间同步的微秒时间戳，不能把飞控开机计时直接当作 Unix 时间。
+- 角度估计含一阶滞后、速率限制及由同侧电机指令决定的带载偏转。实机没有轴角反馈，回显只代表指令。默认一级零偏 0°，--primary-deg 9 仅供观察零偏假设的敏感性。不能据此确认机械零位、反馈精度或真实推力。
+- 网络每个有效周期都运行。前 3 秒跟随当前位姿，再固定当时的位置与姿态作为预演目标。第 5 秒开始在弧度和牛顿空间使用悬停线性模型分解的两条曲线混合，1 秒后预演等于限幅后的 R18 候选。目标与混合仅用于日志，台架的状态始终来自飞控。模型的输出中心约 58.88 N，尾桨占比约 7.13%，为 6 kg 仿真假设，原网络权重不变。
+- 时钟跳变或出现异常后不追赶补算。scheduler.skip 或 scheduler.late 表示调度迟到，tick.overrun 表示该拍超过期限，att.no_right、gyro.span 等表示当时样本不足，echo.unpaired 表示暂时缺少同时间的回显。clock_domain 或 status.stale 时先检查 DDS 时间同步。pos.invalid 时检查定位和速度有效位。fixture.requires_disarmed 表示台架模式未收到未解锁状态。
+- 需要源码重编时设置 ONNXRUNTIME_ROOT 指向对应 C++ SDK，再运行 ./build.sh。构建需要 Eigen3 和 C++17。更换二进制后应独立核对来源并重新生成校验清单，正常使用无需编译。
